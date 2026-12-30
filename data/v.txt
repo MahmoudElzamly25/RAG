@@ -1,0 +1,71 @@
+Accurate 3D teeth point cloud segmentation is critical for
+002 automated digital dentistry, yet remains challenging due to
+003 complex surface topographies and ambiguous inter-dental
+004 boundaries. To address these limitations, we propose Para-
+005 ProtoNet, a novel dual-head parametric–prototype frame006
+work paired with dynamic point-wise routing. Built upon a
+007 Point Transformer V3 [18] backbone, our architecture op008
+erates dual prediction branches in parallel: a standard pa009
+rameterized classification head and a non-parametric pro010
+totype head updated via contrastive feature learning. To
+011 reconcile complementary branch strengths and mitigate lo012
+calized error patterns, a Point-Wise Class-Adaptive Soft
+013 Router dynamically arbitrates predictions between both
+014 heads on a per-point, per-class basis using explicit un015
+certainty and agreement meta-features. Furthermore, a
+016 model-agnostic, parameter-free boundary refinement al017
+gorithm post-processes initial predictions using local en018
+tropy and spatial feature similarity to sharpen fine inter019
+dental contact zones. Operating strictly within the native
+020 3D domain, ParaProtoNet achieves state-of-the-art perfor021
+mance among purely 3D architectures on the benchmark
+022 3DTeethSeg22 [16] challenge dataset, delivering excep023
+tional boundary accuracy while maintaining a lightweight,
+024 computationally efficient pipeline with negligible parameter
+025 overhead.
+026 1. Introduction
+027 Automated 3D teeth segmentation—separating teeth from
+028 gingiva and assigning FDI labels—is foundational for
+029 CAD/CAM-based digital dentistry. However, fine boundary
+030 details along tooth–gingiva contact zones are frequently de031
+graded during spatial downsampling or feature aggregation.
+032 Furthermore, existing state-of-the-art approaches—whether
+033 built on multi-view rendering frameworks [1] or adapted 2D
+034 foundation models [2]—achieve high accuracy only at the
+035 cost of substantial computational complexity, multi-modal
+inputs, or heavy multi-stage pipelines. 036
+To address these limitations, we propose a native 3D 037
+dual-head parametric–prototype framework with dynamic 038
+point-wise routing. Built on a Point Transformer V3 [18] 039
+backbone, our architecture operates dual parallel predic- 040
+tion branches: a conventional parametric classification head 041
+and a non-parametric prototype head updated via online 042
+clustering and contrastive learning [3]. A model-agnostic, 043
+parameter-free boundary refinement algorithm first post- 044
+processes initial predictions to sharpen fine inter-dental 045
+margins using local entropy and spatial feature similarity. 046
+Finally, a Point-Wise Class-Adaptive Soft Router dynam- 047
+ically arbitrates per-point, per-class predictions between 048
+both heads using explicit uncertainty and agreement meta- 049
+features. 050
+Unlike methods reliant on multi-view rendering or multi- 051
+modal inputs, our framework operates directly on 3D point 052
+clouds using a single backbone with lightweight auxil- 053
+iary modules. We evaluate against 3DTeethSAM [2], the 054
+top-performing baseline on the official 3DTeethSeg22 [16] 055
+train/test split with publicly available code; methods evalu- 056
+ated on non-public custom splits without reproducible pre- 057
+processing (e.g., CrossTooth [1]) are excluded from direct 058
+comparison. Experiments show that our approach estab- 059
+lishes a new state-of-the-art among native 3D point-cloud 060
+architectures on 3DTeethSeg22, achieving highly compet- 061
+itive performance relative to multi-view paradigms like 062
+3DTeethSAM at a fraction of the computational complex- 063
+ity. 064
+Our contributions are summarized as follows: 065
+• We introduce a dual-branch architecture atop a PTV3 066
+backbone that pairs a parametric classifier with a non- 067
+parametric prototype head, enabling direct structuring of 068
+the point embedding space. 069
+• We design a Point-Wise Class-Adaptive Soft Router that 070
+dynamically arbitrates predictions between both heads
